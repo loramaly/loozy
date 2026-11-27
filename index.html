@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>loozy</title>
+<meta name="description" content="Food, simply counted.">
+<meta name="theme-color" content="#ffffff">
+<meta name="application-name" content="loozy">
+<meta name="apple-mobile-web-app-title" content="loozy">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-any-192.png">
+<link rel="apple-touch-icon" href="icon-any-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+U:wght@400;500;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#fff;color:#161917;font-family:"M PLUS U",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;min-height:100dvh}
+img{width:160px;height:160px}
+h1{font-weight:500;font-size:40px;letter-spacing:-.03em;margin-top:-6px}
+p{color:#5c635f;font-size:16px;line-height:1.5;margin-top:10px;max-width:320px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:200px;padding:0 32px;border-radius:99px;background:#161917;color:#fff;font-size:16px;font-weight:700;text-decoration:none;margin-top:28px;border:0;font-family:inherit}
+.alt{background:#f4f5f3;color:#161917;margin-top:10px}
+.hide{display:none}
+.how{font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<img src="icon.svg" alt="">
+<h1>loozy.ai</h1>
+<p id="msg">Opening loozy…</p>
+<div id="ui" class="hide">
+  <button class="go" id="install" hidden>Install loozy</button>
+  <a class="go alt" id="open" href="https://claude.ai/artifact/X18mZnY3vxVwftibf59UGu">Open loozy</a>
+  <p class="how" id="how">To get the loozy icon on your home screen: tap ⋮ in Chrome, then “Add to Home screen”.</p>
+</div>
+<script>
+const APP='https://claude.ai/artifact/X18mZnY3vxVwftibf59UGu';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const he=(navigator.language||'').startsWith('he');
+if(he){document.documentElement.lang='he';document.documentElement.dir='rtl';
+  document.getElementById('install').textContent='התקנת loozy';document.getElementById('open').textContent='פתיחת loozy';
+  document.getElementById('how').textContent='כדי לקבל את האייקון של loozy במסך הבית: לחצי על ⋮ ב־Chrome ואז "הוספה למסך הבית".';}
+if(standalone){setTimeout(()=>location.replace(APP),350)}
+else{
+  document.getElementById('msg').textContent=he?'האוכל שלך, בספירה פשוטה.':'Food, simply counted.';
+  document.getElementById('ui').classList.remove('hide');
+  let ev=null;const b=document.getElementById('install');
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
+  b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true};
+}
+</script>
+</body>
+</html>
