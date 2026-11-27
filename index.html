@@ -25,6 +25,19 @@ p{color:#5c635f;font-size:16px;line-height:1.5;margin-top:10px;max-width:320px}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:56px;min-width:200px;padding:0 32px;border-radius:99px;background:#161917;color:#fff;font-size:16px;font-weight:700;text-decoration:none;margin-top:28px;border:0;font-family:inherit}
 .alt{background:#f4f5f3;color:#161917;margin-top:10px}
 .hide{display:none}
+.steps{display:none;text-align:start;background:#f4f5f3;border-radius:22px;padding:16px 18px;margin-top:18px;max-width:340px;width:100%}
+.steps.show{display:block}
+.steps b{display:block;font-size:15px;margin-bottom:8px}
+.steps ol{padding-inline-start:20px;font-size:15px;line-height:1.7;color:#161917}
+.mock{position:relative;background:#fff;border-radius:14px;margin-top:12px;padding:10px 12px;font-size:13px;color:#5c635f;box-shadow:0 6px 18px -12px rgba(0,0,0,.4)}
+.mock .bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e6e9e6;padding-bottom:8px;margin-bottom:6px}
+.mock .url{flex:1;background:#f4f5f3;border-radius:99px;padding:4px 10px;font-size:12px;direction:ltr;text-align:left}
+.mock .dots{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#161917;box-shadow:0 0 0 2px #6a5ae0}
+.mock .row{padding:5px 2px}
+.mock .row.hi{background:#e7e2fc;color:#4a3bb8;font-weight:700;border-radius:8px;padding:5px 8px}
+.warn{display:none;background:#fbeee6;color:#8a4b2a;border-radius:16px;padding:10px 14px;font-size:14px;margin-top:14px;max-width:340px}
+.warn.show{display:block}
+
 .how{font-size:14px;margin-top:18px}
 </style>
 </head>
@@ -33,25 +46,38 @@ p{color:#5c635f;font-size:16px;line-height:1.5;margin-top:10px;max-width:320px}
 <h1>loozy.ai</h1>
 <p id="msg">Opening loozy…</p>
 <div id="ui" class="hide">
-  <button class="go" id="install" hidden>Install loozy</button>
+  <button class="go" id="install">Install loozy</button>
   <a class="go alt" id="open" href="https://claude.ai/artifact/X18mZnY3vxVwftibf59UGu">Open loozy</a>
-  <p class="how" id="how">To get the loozy icon on your home screen: tap ⋮ in Chrome, then “Add to Home screen”.</p>
+  <div class="warn" id="inapp"></div>
+  <div class="steps" id="steps">
+    <b id="st-t"></b>
+    <ol><li id="s1"></li><li id="s2"></li><li id="s3"></li></ol>
+    <div class="mock" aria-hidden="true"><div class="bar"><span class="url">loramaly.github.io/loozy</span><span class="dots">⋮</span></div><div class="row" id="m1"></div><div class="row hi" id="m2"></div><div class="row" id="m3"></div></div>
+  </div>
 </div>
 <script>
 const APP='https://claude.ai/artifact/X18mZnY3vxVwftibf59UGu';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const he=(navigator.language||'').startsWith('he');
-if(he){document.documentElement.lang='he';document.documentElement.dir='rtl';
-  document.getElementById('install').textContent='התקנת loozy';document.getElementById('open').textContent='פתיחת loozy';
-  document.getElementById('how').textContent='כדי לקבל את האייקון של loozy במסך הבית: לחצי על ⋮ ב־Chrome ואז "הוספה למסך הבית".';}
+const $=id=>document.getElementById(id);
+const T=he?{install:'התקנת loozy',open:'פתיחת loozy',msg:'האוכל שלך, בספירה פשוטה.',st:'מתקינים דרך התפריט של Chrome:',s1:'לוחצים על ⋮ למעלה בצד ימין',s2:'בוחרים "התקנת אפליקציה" או "הוספה למסך הבית"',s3:'לוחצים "התקנה". האייקון של loozy יופיע במסך הבית.',m1:'כרטיסייה חדשה',m2:'התקנת אפליקציה',m3:'הגדרות',inapp:'הדף נפתח בתוך אפליקציה אחרת. כדי להתקין: ⋮ ואז "פתיחה ב־Chrome", ושם להתקין.',done:'loozy כבר מותקן. פותחים אותו מהאייקון במסך הבית.'}
+ :{install:'Install loozy',open:'Open loozy',msg:'Food, simply counted.',st:'Install from the Chrome menu:',s1:'Tap ⋮ at the top right',s2:'Choose “Install app” or “Add to Home screen”',s3:'Tap “Install”. The loozy icon appears on your home screen.',m1:'New tab',m2:'Install app',m3:'Settings',inapp:'This page is open inside another app. To install: tap ⋮, choose “Open in Chrome”, and install there.',done:'loozy is installed. Open it from the icon on your home screen.'};
+if(he){document.documentElement.lang='he';document.documentElement.dir='rtl'}
+['install','open'].forEach(k=>$(k).textContent=T[k]);['s1','s2','s3','m1','m2','m3'].forEach(k=>$(k).textContent=T[k]);$('st-t').textContent=T.st;
 if(standalone){setTimeout(()=>location.replace(APP),350)}
 else{
-  document.getElementById('msg').textContent=he?'האוכל שלך, בספירה פשוטה.':'Food, simply counted.';
-  document.getElementById('ui').classList.remove('hide');
-  let ev=null;const b=document.getElementById('install');
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
-  b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true};
+  $('msg').textContent=T.msg;$('ui').classList.remove('hide');
+  const ua=navigator.userAgent;const webview=/; wv\)|FBAN|FBAV|Instagram|Line\/|Claude/i.test(ua)||(/Android/.test(ua)&&!/Chrome\//.test(ua));
+  if(webview){$('inapp').textContent=T.inapp;$('inapp').classList.add('show')}
+  let ev=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+  addEventListener('appinstalled',()=>{ev=null;$('install').hidden=true;$('steps').classList.remove('show');$('msg').textContent=T.done});
+  $('install').onclick=async()=>{
+    if(ev){try{ev.prompt();const r=await ev.userChoice;ev=null;if(r&&r.outcome==='accepted'){$('install').hidden=true;$('msg').textContent=T.done;return}}catch(e){}}
+    $('steps').classList.add('show');$('steps').scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(a=>{if(a&&a.length){$('install').hidden=true;$('msg').textContent=T.done}}).catch(()=>{})}
 }
 </script>
 </body>
